@@ -1,0 +1,79 @@
+{
+  "title": "Пример пакета (все типы вопросов)",
+  "funFacts": ["Факт, который показывается в паузах между вопросами."],
+  "rounds": [
+    {
+      "id": "text",
+      "title": "Свободный ответ",
+      "description": "Правила раунда, которые увидят игроки.",
+      "type": "text",
+      "time": 30,
+      "points": 2,
+      "reveal": "each",
+      "questions": [
+        { "prompt": "Текст вопроса", "image": "r1/q1.jpg", "answer": "Правильный ответ", "accept": ["Другое написание"], "explain": "Пояснение после ответа" },
+        { "emoji": "🍥🦊🍜", "answer": "Наруто" }
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Выбор варианта",
+      "description": "…",
+      "type": "choice",
+      "time": 15,
+      "points": 1,
+      "questions": [{ "prompt": "Вопрос", "options": ["А", "Б", "В"], "correct": 1, "answer": "Б" }]
+    },
+    {
+      "id": "number",
+      "title": "Число",
+      "description": "…",
+      "type": "number",
+      "numberMode": "closest",
+      "questions": [{ "prompt": "Сколько?", "number": 42, "answer": "42" }]
+    },
+    {
+      "id": "order",
+      "title": "По порядку",
+      "description": "…",
+      "type": "order",
+      "questions": [{ "prompt": "От раннего к позднему", "items": ["Первое", "Второе", "Третье", "Четвёртое"], "answer": "1 → 2 → 3 → 4" }]
+    },
+    {
+      "id": "clues",
+      "title": "Подсказки",
+      "description": "…",
+      "type": "clues",
+      "penalty": 1,
+      "cluePoints": [4, 3, 2, 1],
+      "questions": [
+        {
+          "answer": "Ответ",
+          "clues": [
+            { "text": "Сложная подсказка", "time": 8 },
+            { "image": "r5/place2.jpg", "time": 8 },
+            { "text": "Простая подсказка", "time": 12 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "akinator",
+      "title": "Акинатор",
+      "description": "…",
+      "type": "akinator",
+      "time": 180,
+      "maxQuestions": 8,
+      "akinatorPoints": [5, 4, 3, 2],
+      "questions": [{ "answer": "Загаданное аниме", "accept": ["English title"] }]
+    },
+    {
+      "id": "bet",
+      "title": "Ставки",
+      "description": "…",
+      "type": "bet",
+      "time": 40,
+      "questions": [{ "topic": "Тема", "betTime": 30, "prompt": "Вопрос", "answer": "Ответ" }]
+    }
+  ]
+}

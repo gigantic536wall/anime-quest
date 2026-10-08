@@ -1,0 +1,167 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "v4": {
+      "rounds": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "funFacts": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "live": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "teams": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "reveals": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "results": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "adjust": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "secret": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "judge": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+      "banned": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      },
+
+      "players": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && !root.child('v4/banned/' + auth.uid).exists() && (!data.exists() || root.child('v4/live/state/phase').val() === 'lobby' || !root.child('v4/live/state').exists())",
+          ".validate": "newData.hasChildren(['name', 'team']) && root.child('v4/teams/' + newData.child('team').val()).exists()",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+          "team": { ".validate": "newData.isString()" },
+          "$other": { ".validate": false }
+        }
+      },
+
+      "answers": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$qKey": {
+          "$team": {
+            ".read": "auth != null && root.child('v4/players/' + auth.uid + '/team').val() === $team",
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('v4/players/' + auth.uid + '/team').val() === $team && root.child('v4/live/state/phase').val() === 'question' && root.child('v4/live/state/qKey').val() === $qKey && root.child('v4/live/state/stage').val() !== 'bet' && root.child('v4/live/state/paused').val() === false && now <= root.child('v4/live/state/startedAt').val() + root.child('v4/live/state/duration').val() + 2000",
+            ".validate": "newData.hasChildren(['value', 'by', 'name', 'at'])",
+            "value": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200" },
+            "by": { ".validate": "newData.val() === auth.uid" },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+
+      "bets": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$qKey": {
+          "$team": {
+            ".read": "auth != null && root.child('v4/players/' + auth.uid + '/team').val() === $team",
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('v4/players/' + auth.uid + '/team').val() === $team && root.child('v4/live/state/phase').val() === 'question' && root.child('v4/live/state/qKey').val() === $qKey && root.child('v4/live/state/stage').val() === 'bet' && root.child('v4/live/state/paused').val() === false && now <= root.child('v4/live/state/startedAt').val() + root.child('v4/live/state/duration').val() + 2000",
+            ".validate": "newData.hasChildren(['value', 'by', 'at'])",
+            "value": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
+            "by": { ".validate": "newData.val() === auth.uid" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+
+      "clues": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true"
+      },
+
+      "akq": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$qKey": {
+          "$team": {
+            ".read": "auth != null && root.child('v4/players/' + auth.uid + '/team').val() === $team",
+            "$qid": {
+              ".write": "auth != null && !data.exists() && newData.exists() && $qid.matches(/^q[0-9]{1,2}$/) && root.child('v4/players/' + auth.uid + '/team').val() === $team && !root.child('v4/answers/' + $qKey + '/' + $team).exists() && root.child('v4/live/state/phase').val() === 'question' && root.child('v4/live/state/qKey').val() === $qKey && root.child('v4/live/state/paused').val() === false && now <= root.child('v4/live/state/startedAt').val() + root.child('v4/live/state/duration').val() + 2000",
+              ".validate": "newData.hasChildren(['text', 'by', 'name', 'at'])",
+              "text": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 200" },
+              "by": { ".validate": "newData.val() === auth.uid" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 24" },
+              "at": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          }
+        }
+      },
+
+      "aka": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "$qKey": {
+          "$team": {
+            ".read": "auth != null && root.child('v4/players/' + auth.uid + '/team').val() === $team"
+          }
+        }
+      },
+
+      "chat": {
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        "global": {
+          ".read": "auth != null",
+          "$msg": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('v4/players/' + auth.uid).exists()",
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'at'])",
+            "uid": { ".validate": "newData.val() === auth.uid" },
+            "name": { ".validate": "newData.val() === root.child('v4/players/' + auth.uid + '/name').val()" },
+            "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "teams": {
+          "$team": {
+            ".read": "auth != null && (root.child('admins/' + auth.uid).val() === true || root.child('v4/players/' + auth.uid + '/team').val() === $team)",
+            "$msg": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('v4/players/' + auth.uid + '/team').val() === $team",
+              ".validate": "newData.hasChildren(['uid', 'name', 'text', 'at'])",
+              "uid": { ".validate": "newData.val() === auth.uid" },
+              "name": { ".validate": "newData.val() === root.child('v4/players/' + auth.uid + '/name').val()" },
+              "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300" },
+              "at": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          }
+        }
+      }
+    }
+  }
+}

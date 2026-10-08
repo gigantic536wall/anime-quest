@@ -1,8 +1,11 @@
 node_modules/
-build/
 dist/
 coverage/
 .DS_Store
 *.log
 .env*
-!.env.example
+
+# Question packs contain the answers. Keep them local: the admin uploads the pack from the admin panel.
+# packs/example.json is a short public sample of the format.
+packs/*
+!packs/example.json
