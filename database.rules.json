@@ -3,6 +3,9 @@
     ".read": false,
     ".write": false,
 
+    // Anime Quest 5 (separate static app, no auth) shares this database
+    "kvest5": { ".read": true, ".write": true },
+
     "admins": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"

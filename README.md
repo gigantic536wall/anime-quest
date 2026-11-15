@@ -1,122 +1,83 @@
-# Аниме Квест 4
+# 🎌 Anime Quest: real-time team quiz
 
-Командная аниме-викторина в реальном времени: ведущий управляет игрой с пульта, игроки отвечают с телефонов.
-Статический сайт (React + Vite) на GitHub Pages, синхронизация через Firebase Realtime Database.
+A live multiplayer quiz for parties and streams. The host runs the game from a control panel, players answer from their phones, and a separate screen mode shows the board on a TV or stream.
 
-| Адрес | Кто открывает |
+**[▶ Live demo](https://gigantic536wall.github.io/anime-quest/)** · [Русская версия](README.ru.md)
+
+<!-- TODO: screenshots / GIF: player screen, host panel, TV screen -->
+
+## Features
+
+- **2–8 teams** playing from their phones, all synced in real time through Firebase
+- **3 views**: player (phone), host control panel (`#admin`) and TV/stream screen (`#screen`) that hides answers and chat
+- **8 round types** + warm-up: clues with decreasing points, true/false, closest number, timeline ordering, emoji cipher, final with bets, and an **AI "Akinator" round** powered by Google Gemini
+- **Full host control**: start from any round or question, pause, +15 seconds, restart a question, manual score edits, kick and ban
+- **Smart answer checking**: answers are matched with typo tolerance; anything unclear goes to the host for a ✓/✗ review
+- **One answer per team**: the first answer counts, and teammates see it instantly
+- **Global and team chat**, fun facts between questions
+- **Custom question packs** in JSON with a validation script
+
+## Security
+
+The previous version had the typical issues of a quick prototype. Version 4 fixes all of them:
+
+| Before | After |
 |---|---|
-| `https://<аккаунт>.github.io/<репозиторий>/` | игроки |
-| `…/#admin` | ведущий (вход по почте и паролю) |
-| `…/#screen` | экран для ТВ или стрима: без ответов и чата |
+| Database open to everyone for reading and writing | `database.rules.json`: players can write only their own answer and only while the timer runs; game state and scores are host-only |
+| Hardcoded host password | Firebase Authentication; host rights stored in the database |
+| Correct answers shipped in the JS bundle | Answers live in a private database branch, never in the build or the repository |
+| Teams could read each other's answers | Answers and team chat are visible only to the team and the host |
+| Express server with `CORS *` | No server at all: fully static site |
+| API key in the code | The Gemini key is entered in the host panel and stays in the host's browser |
 
-## Что нового в v4
+All of this is verified by an end-to-end test (`npm run test:rules`) with **73 checks**, including attack attempts: writing someone else's answer, answering after the timer, faking the author or timestamp, switching teams mid-game, reading secrets.
 
-- **8 новых раундов и разминка, 64 вопроса** (`packs/anime-quest-4.json`):
-  1. **Улики** — 4 подсказки по одной, очки 4/3/2/1, −1 за ошибку.
-  2. **Верю — не верю** — удивительные факты об индустрии.
-  3. **Канцелярит** — сюжеты аниме языком протокола, разбор в конце раунда.
-  4. **Ближе всех** — числовые ответы, побеждает самый точный.
-  5. **Акинатор** — каждая команда задаёт свои вопросы «да/нет».
-  6. **Хронология** — расставить по году выхода.
-  7. **Эмодзи-шифр**.
-  8. **Ва-банк** — финал со ставками.
-- **Один ответ на команду.** Засчитывается первый ответ любого игрока, изменить его нельзя, напарники сразу его видят.
-  Так исправлен баг «из двух ответов команды остаётся только последний».
-- **Управление с пульта:** старт с любого раунда или вопроса, пауза в любой момент, +15 секунд, пропуск паузы,
-  перезапуск вопроса, бесконечная пауза после раунда, ручная правка очков, кик и бан игроков.
-- **Проверка ответов:** совпадения со списком `accept` (с поправкой на опечатки) засчитываются сами,
-  остальные ведущий отмечает ✓ или ✗.
-- **Факты в паузах, чат** (общий и командный).
+## Tech stack
 
-## Безопасность: что закрыто
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS
+- **Backend:** Firebase Realtime Database, Firebase Authentication, security rules
+- **AI:** Google Gemini API
+- **Testing:** Vitest, Firebase Emulator Suite
+- **CI/CD:** GitHub Actions → GitHub Pages
 
-| Было | Стало |
-|---|---|
-| База открыта всем на чтение и запись: любой мог сбросить игру или поменять очки | `database.rules.json`: игроки пишут только свои ответы и только пока идёт таймер. Состояние игры, очки и вердикты меняет только ведущий |
-| Ключ Gemini лежал в публичной ветке базы | Ключ вводится в пульте и хранится только в браузере ведущего, запросы к Gemini идут прямо оттуда |
-| Пароль `admin123` в коде | Вход через Firebase Auth. Ведущий — аккаунт из записи `admins/<uid>` в базе |
-| Правильные ответы лежали в JS-сборке | Ответы загружаются в закрытую ветку базы `v4/secret`. В сборке и в публичном репозитории их нет |
-| Любая команда могла прочитать чужие ответы | Ответы, вопросы Акинатора и командный чат видит только своя команда (и ведущий) |
-| Express-сервер с CORS `*` | Сервера больше нет, сайт полностью статический |
+## Project structure
 
-Всё это проверяет сквозной тест `npm run test:rules`: 73 проверки, включая попытки взлома
-(чужой ответ, ответ после таймера, подмена автора и времени, смена команды посреди игры, чтение секретов).
+```
+src/
+  admin/    host panel: game engine, controls, answer review, Gemini integration
+  player/   player screen and answer inputs
+  ui/       shared components: scoreboard, chat
+  lib/      scoring, game state, text matching, pack validation (+ unit tests)
+scripts/    pack checker, emulator seeding, security rules test
+packs/      question packs (only example.json is public)
+database.rules.json   Firebase security rules
+```
 
-## Настройка (один раз)
-
-### 1. Firebase
-
-В [консоли Firebase](https://console.firebase.google.com/) проекта `anime-database-7d48e`:
-
-1. **Authentication → Sign-in method:** включите **Anonymous** и **Email/Password**.
-2. **Authentication → Users → Add user:** заведите почту и пароль ведущего, скопируйте его **User UID**.
-3. **Authentication → Settings → Authorized domains:** добавьте `<аккаунт>.github.io`.
-4. **Realtime Database → Data:**
-   - удалите старые ветки v1–v3 (`gameState`, `players`, `teams` и другие), там лежал старый ключ;
-   - добавьте запись `admins` → `<UID ведущего>` со значением `true` (тип boolean).
-5. **Realtime Database → Rules:** вставьте содержимое `database.rules.json` и нажмите **Publish**.
-6. **Project settings → General → Your apps:** если веб-приложения нет, создайте его (значок `</>`).
-   Скопируйте `apiKey` и `appId` в `src/config.ts`.
-   Эти значения не секретные: их видит любой браузер, а доступ защищают правила из шага 5.
-
-### 2. Ключ Gemini (только для «Акинатора», по желанию)
-
-Создайте новый ключ в [Google AI Studio](https://aistudio.google.com/apikey). На пульте, в блоке Акинатора,
-откройте «Ключ Gemini» и вставьте его. **Не коммитьте ключ** и не кладите в базу.
-Без ключа на вопросы Акинатора ведущий отвечает кнопками.
-
-### 3. GitHub Pages
-
-1. **Settings → Pages → Source: GitHub Actions.**
-2. Влейте ветку `v4` в `main` — workflow соберёт и опубликует сайт.
-
-### 4. Важно про историю репозитория
-
-В истории git (ветка `main` до v4) остались файлы прошлых версий, в том числе **личные фото и видео из папки `test/`**.
-Удаление в v4 убирает их из сайта, но не из истории. Если репозиторий публичный, выберите одно:
-
-- сделать репозиторий приватным (GitHub Pages для приватных репозиториев доступен на платных тарифах);
-- или переписать историю: `git filter-repo --path test --path public/test --invert-paths`, затем `git push --force`.
-  Это необратимо, все клоны придётся пересоздать.
-
-## Перед игрой
-
-1. Откройте `#admin` и войдите.
-2. В блоке **«Пакет вопросов»** загрузите `packs/anime-quest-4.json`. Пакет хранится в закрытой части базы;
-   при правке файла загрузите его заново.
-3. Задайте команды (2–8) → **«Открыть лобби»** → игроки заходят по ссылке.
-4. **«Начать с первого раунда»** или выберите любой раунд в «Перейти к раунду или вопросу».
-
-## Свой пакет вопросов
-
-Формат — JSON, пример со всеми типами вопросов лежит в `packs/example.json`. Типы: `text`, `choice`, `number`,
-`order`, `clues`, `akinator`, `bet`.
-
-Картинки, аудио и видео кладите в `public/media/` и указывайте путь от этой папки (`"image": "r1/q1.jpg"`).
-Не называйте файлы ответом (`naruto.jpg`): имена файлов видны игрокам.
-
-Проверка пакета: `npm run check-pack packs/мой-пакет.json`.
-
-Папка `packs/` в `.gitignore`: в ней ответы. В репозиторий попадает только `example.json`.
-
-## Разработка
+## Run locally
 
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # юнит-тесты подсчёта очков
+npm test             # unit tests
 npm run build
 ```
 
-### Локальная репетиция без настоящей базы
-
-Нужны [firebase-tools](https://firebase.google.com/docs/cli) (`npm i -g firebase-tools`) и Java 11+.
+Rehearse the whole game without a real database (needs [firebase-tools](https://firebase.google.com/docs/cli) and Java 11+):
 
 ```bash
-npm run emu          # эмулятор Firebase, держите открытым
-npm run emu:seed     # тестовый ведущий, пакет и команды
-npm run dev:emu      # сайт против эмулятора
-npm run test:rules   # сквозной тест правил (без запущенного emu)
+npm run emu          # Firebase emulator
+npm run emu:seed     # test host, question pack and teams
+npm run dev:emu      # site connected to the emulator
+npm run test:rules   # end-to-end security rules test
 ```
 
-Тестовый ведущий для эмулятора прописан в `scripts/emu-seed.ts`. В настоящем проекте его нет.
+## Deploy your own
+
+1. Create a Firebase project, enable **Anonymous** and **Email/Password** sign-in, and create the host user.
+2. In Realtime Database, add `admins/<host UID>: true` and publish `database.rules.json`.
+3. Put your web app's `apiKey` and `appId` into `src/config.ts` (they are public by design; access is protected by the rules).
+4. In GitHub: **Settings → Pages → Source: GitHub Actions**. Every push to `main` runs the tests, builds the site and deploys it.
+
+## Question packs
+
+Packs are JSON files; see `packs/example.json` for every question type (`text`, `choice`, `number`, `order`, `clues`, `akinator`, `bet`). Validate a pack with `npm run check-pack packs/my-pack.json`, then upload it from the host panel.
